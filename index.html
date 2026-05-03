@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PersonaOS — Your life, remembered.</title>
+<meta name="description" content="Your life, remembered. The patterns, surfaced. An open-source agent that keeps a quiet record of who you are — in plain markdown you'll always own." />
+<meta property="og:title" content="PersonaOS" />
+<meta property="og:description" content="Your life, remembered. The patterns, surfaced. Open-source, runs on your computer." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #FAF8F4;
+    --bg-alt: #F5F2EC;
+    --ink: #1A1A1A;
+    --ink-soft: #3A3A3A;
+    --ink-mute: #6B6B6B;
+    --rule: #E4DED1;
+    --rule-strong: #D2CBB8;
+    --code-bg: #F0EBE0;
+    --term-bg: #F0EBE0;
+    --term-border: #DFD7C4;
+    --accent: #E85D2C;
+    --accent-hover: #D24E20;
+    --sepia: #8B7A5F;
+    --sepia-soft: rgba(139, 122, 95, 0.10);
+    --radius: 6px;
+    --radius-lg: 14px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .band { width: 100%; }
+  .band-alt { background: var(--bg-alt); }
+
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+  .narrow {
+    max-width: 740px;
+    margin: 0 auto;
+  }
+
+  /* Topbar */
+  .topbar { padding: 28px 0 0; }
+  .mark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    color: var(--ink-soft);
+    letter-spacing: -0.005em;
+  }
+  .mark .wordmark {
+    display: inline-flex;
+    align-items: baseline;
+  }
+  .mark .wordmark .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+    margin: 0 1px;
+    transform: translateY(-1px);
+  }
+  .mark-version {
+    color: var(--ink-mute);
+    margin-left: auto;
+    font-size: 12px;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 56px 0 80px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 44px;
+    align-items: start;
+  }
+  @media (min-width: 820px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 56px;
+      padding: 72px 0 104px;
+    }
+  }
+
+  h1 {
+    font-size: 48px;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+    margin: 0 0 24px;
+    color: var(--ink);
+  }
+  @media (min-width: 820px) {
+    h1 { font-size: 56px; }
+  }
+  h1 .wordmark { display: inline-flex; align-items: baseline; }
+  h1 .wordmark .dot {
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+    margin: 0 0.04em;
+  }
+
+  .tagline {
+    font-size: 22px;
+    line-height: 1.35;
+    color: var(--ink);
+    margin: 0 0 20px;
+    letter-spacing: -0.012em;
+    font-weight: 500;
+    max-width: 22ch;
+    text-wrap: balance;
+  }
+
+  .lede {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    margin: 0 0 36px;
+    max-width: 46ch;
+    text-wrap: pretty;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    letter-spacing: -0.005em;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--ink-soft);
+  }
+  .btn-secondary:hover {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .btn-disabled {
+    background: transparent;
+    color: var(--ink-mute);
+    border-color: var(--rule-strong);
+    cursor: not-allowed;
+  }
+  .btn-disabled:hover {
+    background: transparent;
+    color: var(--ink-mute);
+    border-color: var(--rule-strong);
+  }
+  .btn .arrow {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 14px;
+    transition: transform 140ms ease;
+  }
+  .btn:hover .arrow { transform: translateX(2px); }
+
+  /* Terminal */
+  .term {
+    background: var(--term-bg);
+    border: 1px solid var(--term-border);
+    border-radius: var(--radius-lg);
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--ink);
+    overflow: hidden;
+  }
+  .term-chrome {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--term-border);
+    background: rgba(31, 27, 22, 0.02);
+  }
+  .term-chrome .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #C9BFA9;
+    display: inline-block;
+    opacity: 0.85;
+  }
+  .term-chrome .dot:nth-child(2) { background: #B8AE96; }
+  .term-chrome .dot:nth-child(3) { background: #A89E84; }
+  .term-chrome .label {
+    margin-left: 10px;
+    font-size: 11.5px;
+    color: var(--ink-mute);
+    letter-spacing: 0.02em;
+  }
+  .term-body {
+    padding: 22px 22px 24px;
+    white-space: pre-wrap;
+  }
+  .term-body .u {
+    color: var(--ink-mute);
+    display: block;
+  }
+  .term-body .u::before {
+    content: "›  ";
+    color: var(--accent);
+  }
+  .term-body .a {
+    color: var(--ink);
+    display: block;
+  }
+  .term-body .pad { display: block; height: 12px; }
+  .term-body ul.bullets {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+  }
+  .term-body ul.bullets li {
+    padding-left: 18px;
+    position: relative;
+    margin-bottom: 6px;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .term-body ul.bullets li::before {
+    content: "·";
+    position: absolute;
+    left: 4px;
+    top: 0;
+    color: var(--sepia);
+    font-weight: 700;
+  }
+
+  /* Sections */
+  section.panel { padding: 80px 0; }
+  @media (max-width: 640px) { section.panel { padding: 60px 0; } }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.10em;
+    color: var(--ink-mute);
+    margin: 0 0 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: var(--ink-mute);
+    display: inline-block;
+  }
+
+  /* What it surfaces — quote cards */
+  .surfaces-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 880px) {
+    .surfaces-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  }
+  .surface-card {
+    background: var(--sepia-soft);
+    border-left: 2px solid var(--sepia);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 22px 24px;
+  }
+  .surface-card p {
+    margin: 0;
+    font-style: italic;
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+  .surfaces-caption {
+    text-align: center;
+    margin: 32px 0 0;
+    font-size: 14px;
+    color: var(--ink-mute);
+    line-height: 1.6;
+    text-wrap: balance;
+  }
+
+  /* Why */
+  .why-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 26px;
+  }
+  .why-item {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 16px;
+  }
+  .why-num {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 12.5px;
+    color: var(--accent);
+    font-weight: 500;
+    padding-top: 4px;
+    letter-spacing: 0.02em;
+  }
+  .why-body {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+  .why-body strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .why-body em {
+    color: var(--ink);
+    font-style: italic;
+    font-weight: 500;
+  }
+  .why-body code, .quickstart-after code, .quickstart-note code {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.85em;
+    background: var(--code-bg);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--ink);
+  }
+
+  /* Quickstart */
+  .code {
+    background: var(--code-bg);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--ink);
+    overflow-x: auto;
+    margin: 0 0 18px;
+  }
+  .code .prompt { color: var(--accent); user-select: none; }
+  .code .cmd { color: var(--ink); }
+
+  .quickstart-after {
+    font-size: 15.5px;
+    color: var(--ink-soft);
+    margin: 0 0 14px;
+  }
+  .quickstart-after:last-of-type { margin-bottom: 0; }
+  .quickstart-agents {
+    list-style: none;
+    padding: 0;
+    margin: 4px 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .quickstart-agents li {
+    font-size: 15.5px;
+    color: var(--ink-soft);
+    padding-left: 20px;
+    position: relative;
+    line-height: 1.55;
+  }
+  .quickstart-agents li::before {
+    content: "·";
+    position: absolute;
+    left: 6px;
+    top: 0;
+    color: var(--sepia);
+    font-weight: 700;
+  }
+  .quickstart-agents a {
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: none;
+    border-bottom: 1px solid var(--rule-strong);
+    transition: border-color 140ms ease;
+  }
+  .quickstart-agents a:hover { border-bottom-color: var(--accent); }
+  .quickstart-agents .agent-tag {
+    color: var(--ink-mute);
+    font-size: 14px;
+  }
+  .quickstart-note {
+    font-size: 13.5px;
+    color: var(--ink-mute);
+    line-height: 1.65;
+    margin: 16px 0 0;
+    text-wrap: pretty;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--rule);
+    padding: 26px 0 44px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 12.5px;
+    color: var(--ink-mute);
+    flex-wrap: wrap;
+  }
+  footer .meta { display: flex; align-items: center; gap: 12px; }
+  footer .wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    color: var(--ink-soft);
+  }
+  footer .wordmark .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+    margin: 0 1px;
+    transform: translateY(-1px);
+  }
+  footer a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 140ms ease;
+  }
+  footer a:hover { border-bottom-color: var(--accent); }
+
+  a { color: var(--accent); }
+
+  ::selection { background: var(--accent); color: #fff; }
+
+  @media (max-width: 640px) {
+    .container { padding: 0 22px; }
+    h1 { font-size: 40px; }
+    .tagline { font-size: 19px; }
+    footer { flex-direction: column; align-items: flex-start; gap: 10px; }
+  }
+  @media (max-width: 380px) {
+    .container { padding: 0 18px; }
+    h1 { font-size: 34px; letter-spacing: -0.025em; }
+    .tagline { font-size: 18px; }
+    .code { padding: 16px; font-size: 13px; }
+    .term-body { padding: 18px; font-size: 12.5px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <div class="band">
+    <div class="container">
+      <div class="topbar">
+        <div class="mark">
+          <span class="wordmark">Pers<span class="dot" aria-hidden="true"></span>na<span style="letter-spacing:0.02em;">OS</span></span>
+          <span class="mark-version">v0.1 · MIT</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <div class="band">
+    <div class="container">
+      <section class="hero">
+        <div class="hero-copy">
+          <h1><span class="wordmark">Pers<span class="dot" aria-hidden="true"></span>na<span style="letter-spacing:-0.01em;">OS</span></span></h1>
+          <p class="tagline">Your life, remembered. The patterns, surfaced.</p>
+          <p class="lede">An AI that quietly remembers who you are — the people in your life, the decisions you've made, the goals you've set — and reads it back when it matters. Your memory, on your computer, that you fully own.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#surfaces">See an example <span class="arrow" aria-hidden="true">↓</span></a>
+            <a class="btn btn-secondary" href="https://github.com/serafim-builds/PersonaOS" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+
+        <div class="hero-demo">
+          <div class="term" role="img" aria-label="Example: user asks what they should focus on this week; agent surfaces three patterns connected across recent notes.">
+            <div class="term-chrome" aria-hidden="true">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="label">~/personaos · agent</span>
+            </div>
+<div class="term-body"><span class="u">what should i be focused on this week?</span><span class="pad"></span><span class="a">Three things you keep returning to:</span>
+<ul class="bullets"><li>the job-doubt note you wrote three weeks ago — still no decision</li><li>"tired" appears in 5 of your last 8 journal entries</li><li>the russian-learning goal from March is silent since April 12</li></ul><span class="pad"></span><span class="a">The job question is upstream. The other two probably loosen once you decide that one.</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- What it surfaces -->
+  <div class="band band-alt">
+    <div class="container">
+      <section class="panel" id="surfaces" aria-labelledby="surfaces-h">
+        <div class="narrow">
+          <p class="eyebrow" id="surfaces-h">What it surfaces</p>
+
+          <div class="surfaces-grid">
+            <div class="surface-card">
+              <p>You've mentioned Anna in seven notes this month. Last time was a year ago. Something shifted.</p>
+            </div>
+            <div class="surface-card">
+              <p>You set "sleep before midnight" as a value in February. Of your last fourteen sleep entries, eleven were after 1am. Worth revisiting?</p>
+            </div>
+            <div class="surface-card">
+              <p>You're stuck on the career framing. Three months ago you wrote you wanted "to work on something that matters more than scale." Does that still apply?</p>
+            </div>
+          </div>
+
+          <p class="surfaces-caption">The agent reads back across years of your own writing. You wrote all of this. It just remembered.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Why it exists -->
+  <div class="band">
+    <div class="container">
+      <section class="panel" aria-labelledby="why">
+        <div class="narrow">
+          <p class="eyebrow" id="why">Why it exists</p>
+          <ul class="why-list">
+            <li class="why-item">
+              <span class="why-num">01</span>
+              <span class="why-body"><strong>A memory that's actually yours.</strong> Years of who you are — kept on your computer, in plain text files you can open in any app. Nothing locked in a company's cloud. If you stop using PersonaOS tomorrow, you keep everything.</span>
+            </li>
+            <li class="why-item">
+              <span class="why-num">02</span>
+              <span class="why-body"><strong>Patterns you couldn't see alone.</strong> The AI reads across everything you've ever told it — not just the last chat — and tells you what's repeating, drifting, or stuck.</span>
+            </li>
+            <li class="why-item">
+              <span class="why-num">03</span>
+              <span class="why-body"><strong>It asks before it pushes back.</strong> The AI stays gentle by default. If you want it to challenge you on something — your sleep, your career, a habit — you say so once, and only then. You're always in charge of the tone.</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Quickstart -->
+  <div class="band band-alt">
+    <div class="container">
+      <section class="panel" id="quickstart" aria-labelledby="quickstart-title">
+        <div class="narrow">
+          <p class="eyebrow" id="quickstart-title">Get started</p>
+          <p class="quickstart-after">PersonaOS works with any AI agent that auto-loads <code>AGENTS.md</code> or <code>CLAUDE.md</code>. If you don't have one yet, three free options to pick from:</p>
+          <ul class="quickstart-agents">
+            <li><a href="https://claude.com/code" target="_blank" rel="noopener">Claude Code</a> <span class="agent-tag">— Anthropic's CLI</span></li>
+            <li><a href="https://github.com/openai/codex" target="_blank" rel="noopener">OpenAI Codex CLI</a> <span class="agent-tag">— OpenAI's CLI</span></li>
+            <li><a href="https://opencode.ai" target="_blank" rel="noopener">opencode</a> <span class="agent-tag">— fully open source, MIT</span></li>
+          </ul>
+          <p class="quickstart-after">All three install in about five minutes on Mac, Windows, or Linux. Open your agent in any folder and paste this message:</p>
+          <pre class="code"><span class="cmd">Set up PersonaOS for me. The project is at
+https://github.com/serafim-builds/PersonaOS.
+I'm not a developer — please walk me through every
+step, then start the onboarding interview.</span></pre>
+          <p class="quickstart-after">The agent clones the project, creates a private folder for your memory, and starts the onboarding interview.</p>
+          <p class="quickstart-note">Cursor, Aider, Kimi-CLI, and most other agentic CLIs also work — clone the repo and start your tool inside <code>personaos/</code>.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="band">
+    <div class="container">
+      <div class="narrow">
+        <footer>
+          <div class="meta">
+            <span class="wordmark">Pers<span class="dot" aria-hidden="true"></span>na<span style="letter-spacing:0.02em;">OS</span></span>
+            <span>·</span>
+            <span>MIT licensed</span>
+            <span>·</span>
+            <span>v0.1</span>
+          </div>
+          <a href="https://github.com/serafim-builds/PersonaOS" target="_blank" rel="noopener">GitHub</a>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

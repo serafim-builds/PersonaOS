@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "personaos/metric",
+  "title": "Metric",
+  "description": "A tracked numeric quantity with append-only history — salary, gym sessions/week, sleep wake-time, language-study hours, weight. One file per quantity (filename: metric-<slug>.md, no date — a series, not an episode); each history append is one commit, so D2 (PERSONAOS.md §5 #8) holds per-commit even though the file accumulates. current: is the user-asserted now-value; history[-1].value is the most recent recorded data point. They usually coincide, but can diverge during backfill (e.g. logging last week's weight today). When the agent appends a today-dated history entry it rewrites current: in the same commit. Corrections to past history entries are manual file edits — the agent does not RECONCILE on metrics.",
+  "type": "object",
+  "required": ["id", "type", "name", "unit", "current", "history"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^metric-[a-z0-9-]+$",
+      "description": "English slug, e.g. metric-salary, metric-gym-sessions-per-week, metric-sleep-wake-time."
+    },
+    "type": { "const": "metric" },
+    "name": {
+      "type": "string",
+      "description": "Display name. May be in any language."
+    },
+    "aliases": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Optional. Alternative names the user reaches for in conversation (e.g. зарплата, доход, salary). Used by CLASSIFY/LOOKUP to resolve numeric utterances to an existing metric before name-similarity. Stored as written; matched case-insensitively."
+    },
+    "unit": {
+      "type": "string",
+      "description": "Free-form unit string. Convention: bare currency code for money quantities (USD, EUR, GBP) — cadence is implicit in the metric's semantics (a salary metric is read per-month by default, savings as a balance). Frequencies and rates carry the cadence inline (sessions/week, hours/day, books/month). Bare scalar units for measurements (kg, cm, %, hh:mm). The agent picks one form on metric creation and later writes preserve it verbatim for grep stability — corrections are manual file edits."
+    },
+    "current": {
+      "type": "number",
+      "description": "User-asserted now-value. Usually equals history[-1].value but can diverge during backfill. Rewritten alongside any new history entry whose date is today."
+    },
+    "target": {
+      "type": "number",
+      "description": "Optional. Numeric target the user is moving toward. Omit if open-ended."
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["date", "value"],
+        "properties": {
+          "date": { "type": "string", "format": "date" },
+          "value": { "type": "number" },
+          "note": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "description": "Append-only time-series. Each entry is a single recorded data point. Newest entry is conventionally last. Edits to past entries are manual file edits — chat skill never rewrites history."
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+    },
+    "links": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Wiki-link IDs to ambiently-mentioned entities. Flat 'just-mentioned' bag; for typed structural relationships use edges."
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "maxProperties": 1,
+        "additionalProperties": { "type": "string" }
+      },
+      "description": "Typed structural relationships. Metrics commonly use relates_to: goal-X (the metric is a measurable proxy for the goal) or contradicts: goal-Y (history shows the goal isn't being made). Canonical types in _edges.md."
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["high", "medium", "low"]
+    },
+    "source": {
+      "type": "string",
+      "enum": ["self-reported", "inferred", "imported"],
+      "description": "Optional. Default self-reported. When source: inferred, derived_from MUST be non-empty (see _provenance.md)."
+    },
+    "derived_from": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Provenance chain — entity ids the agent derived this entity from. Required and non-empty when source: inferred; omitted otherwise. Flat list of ids, not single-key maps. See _provenance.md."
+    },
+    "last_surfaced": {
+      "type": "string",
+      "format": "date",
+      "description": "Optional. Date the agent last cited this entity in conversation. Bumped automatically by ranker skills as ambient bookkeeping (PERSONAOS.md §5 #9)."
+    },
+    "surfaced_in": {
+      "type": "string",
+      "description": "Optional. Skill id that last surfaced this entity (e.g. insight, bridge, chat). Companion to last_surfaced."
+    }
+  },
+  "additionalProperties": true
+}

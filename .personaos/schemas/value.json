@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "personaos/value",
+  "title": "Value",
+  "description": "A stated principle the user has declared as core, important, or aspirational. One file per principle under <vault>/values/. The inverse direction (which user holds this value) is implicit in the single-user system, so values do not carry a back-pointer or a members: array — the directory listing IS the canonical list of the user's values, mirroring metric/'s 1:1-with-user pattern. The body's # Statement carries the verbatim user quote; # Examples of alignment / # Examples of violation gather wiki-links to events and notes that uphold or contradict the principle (precomputed gap evidence the user has already named). The confront skill iterates this directory to build the stated side of the gap × recency × time-since-last-mention score (see .personaos/algorithms/confrontation-threshold.md).",
+  "type": "object",
+  "required": ["id", "type", "name", "created"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^value-[a-z0-9-]+$",
+      "description": "English slug, e.g. value-autonomy, value-honesty, value-family-first."
+    },
+    "type": { "const": "value" },
+    "name": {
+      "type": "string",
+      "description": "Display name for the principle. May be in any language."
+    },
+    "weight": {
+      "type": "string",
+      "description": "Optional. Conventional values: core, important, aspirational. Open string — ad-hoc values allowed (schemas are hints — PERSONAOS.md §3). Currently a scalar; timeline-typing deferred until real adoption asks for it."
+    },
+    "aliases": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Optional. Alternative names or shorthands the user uses for the same principle (synonyms, transliterations, language variants). Used by CLASSIFY/LOOKUP to resolve fuzzy references before falling back to name-similarity. Stored as written; matched case-insensitively."
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+    },
+    "links": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Wiki-link IDs to entities that cite or relate to this value (story-notes, events, brainstorm notes). Flat 'just-mentioned' bag; for typed structural relationships use edges."
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "maxProperties": 1,
+        "additionalProperties": { "type": "string" }
+      },
+      "description": "Typed edges to other entities. Each item is a single-key map {<type>: <target-id>}. Canonical types in _edges.md. Values rarely carry edges in practice — citations from events/notes flow through links: and the per-side body sections."
+    },
+    "created": { "type": "string", "format": "date" },
+    "confidence": {
+      "type": "string",
+      "enum": ["high", "medium", "low"]
+    },
+    "source": {
+      "type": "string",
+      "enum": ["self-reported", "inferred", "imported"],
+      "description": "Optional. Default self-reported. When source: inferred (e.g. agent extracted the value from a story-note during onboarding), derived_from MUST be non-empty (see _provenance.md)."
+    },
+    "derived_from": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Provenance chain — entity ids the agent derived this value from (typically story-notes). Required and non-empty when source: inferred; omitted otherwise. Flat list of ids, not single-key maps. See _provenance.md."
+    },
+    "last_surfaced": {
+      "type": "string",
+      "format": "date",
+      "description": "Optional. Date the agent last cited this entity in conversation. Bumped automatically by ranker skills as ambient bookkeeping (PERSONAOS.md §5 #9)."
+    },
+    "surfaced_in": {
+      "type": "string",
+      "description": "Optional. Skill id that last surfaced this entity (e.g. chat, confront). Companion to last_surfaced."
+    }
+  },
+  "additionalProperties": true
+}

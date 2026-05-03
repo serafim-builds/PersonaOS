@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Edit(.vault/**)",
+      "Write(.vault/**)",
+      "Read(.vault/**)",
+      "Bash(git -C .vault *)",
+      "Bash(mkdir -p .vault)",
+      "Bash(mkdir -p .vault/profile)",
+      "Bash(mkdir -p .vault/people)",
+      "Bash(mkdir -p .vault/notes)"
+    ]
+  }
+}

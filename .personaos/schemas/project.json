@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "personaos/project",
+  "title": "Project",
+  "description": "A grouping node for goal clusters — a collection of related goals at the same conceptual level. State-driven (active / paused / done / abandoned) with timeline-typed state. members: is an array of goal-* ids; the inverse (which project a goal belongs to) is computed via git grep. The bridge algorithm reads members: as a concept-overlap cluster signal for goal-to-goal pairs.",
+  "type": "object",
+  "required": ["id", "type", "name", "state", "members", "created"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^project-[a-z0-9-]+$",
+      "description": "English slug, e.g. project-platform-rework."
+    },
+    "type": { "const": "project" },
+    "name": {
+      "type": "string",
+      "description": "Display name. May be in any language."
+    },
+    "aliases": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Optional. Alternative names or shorthands (code names, internal nicknames). Used by CLASSIFY/LOOKUP to resolve fuzzy references before falling back to name-similarity. Stored as written; matched case-insensitively."
+    },
+    "state": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": ["active", "paused", "done", "abandoned"]
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["from", "value"],
+            "properties": {
+              "from": { "type": "string", "format": "date" },
+              "value": {
+                "type": "string",
+                "enum": ["active", "paused", "done", "abandoned"]
+              },
+              "note": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        }
+      ],
+      "description": "active — currently pursued. paused — set aside, may resume. done / abandoned — closed; set closed_at on transition. Timeline-typed (see _timeline.md): scalar enum (legacy/degenerate) or append-only array of {from, value, note?} entries. The chat skill upgrades a scalar to the array form on first transition."
+    },
+    "members": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^goal-[a-z0-9-]+$"
+      },
+      "description": "Goal ids that belong to this project. Required field; may be the empty array for a freshly-created project not yet populated. Inverse (which project a goal belongs to) is grep-computable via `git -C <vault> grep -l 'members:.*goal-X' projects/`."
+    },
+    "deadline": {
+      "oneOf": [
+        { "type": "string", "format": "date" },
+        { "const": "never" }
+      ],
+      "description": "Optional cluster-level target date. Omit if open-ended; use 'never' to make the absence explicit."
+    },
+    "description": {
+      "type": "string",
+      "description": "Optional one-line summary of what this project bundles. Full context belongs in the body's # Overview section."
+    },
+    "closed_at": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the project transitioned to done or abandoned. Omit while active or paused."
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+    },
+    "links": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Wiki-link IDs to related entities. Flat 'just-mentioned' bag; for typed structural relationships use edges."
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "maxProperties": 1,
+        "additionalProperties": { "type": "string" }
+      },
+      "description": "Typed edges to other entities. Each item is a single-key map {<type>: <target-id>}. Canonical types in _edges.md. Projects commonly use blocked_by, paused_until_resolution_of, relates_to, about."
+    },
+    "created": { "type": "string", "format": "date" },
+    "confidence": {
+      "type": "string",
+      "enum": ["high", "medium", "low"]
+    },
+    "source": {
+      "type": "string",
+      "enum": ["self-reported", "inferred", "imported"],
+      "description": "Optional. Default self-reported. When source: inferred, derived_from MUST be non-empty (see _provenance.md)."
+    },
+    "derived_from": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Provenance chain — entity ids the agent derived this entity from. Required and non-empty when source: inferred; omitted otherwise. Flat list of ids, not single-key maps. See _provenance.md."
+    },
+    "last_surfaced": {
+      "type": "string",
+      "format": "date",
+      "description": "Optional. Date the agent last cited this entity in conversation. Bumped automatically by ranker skills as ambient bookkeeping (PERSONAOS.md §5 #9)."
+    },
+    "surfaced_in": {
+      "type": "string",
+      "description": "Optional. Skill id that last surfaced this entity (e.g. bridge, chat). Companion to last_surfaced."
+    }
+  },
+  "additionalProperties": true
+}

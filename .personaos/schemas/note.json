@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "personaos/note",
+  "title": "Note",
+  "description": "A free-form fact that does not yet fit a richer entity type: stable observations, half-formed plans, captured bookmarks, onboarding stories. Has a 30-day default TTL via `expires:`. Time-stamped episodes (meetings, conversations, milestones, observations, decision-points) belong in `event`, not here — see schemas/event.json and PERSONAOS.md §4 CLASSIFY.",
+  "type": "object",
+  "required": ["id", "type", "created", "expires"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^note-[a-z0-9-]+$",
+      "description": "English slug, e.g. note-onboarding-story-childhood. For time-stamped episodes use the `event` entity instead."
+    },
+    "type": { "const": "note" },
+    "title": {
+      "type": "string",
+      "description": "Optional short title. Display only."
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+    },
+    "links": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Wiki-link IDs. Flat 'just-mentioned' bag; for typed structural relationships use edges."
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "maxProperties": 1,
+        "additionalProperties": { "type": "string" }
+      },
+      "description": "Typed edges to other entities. Each item is a single-key map {<type>: <target-id>}. Canonical types documented in _edges.md; ad-hoc types allowed but discouraged. Notes commonly use about, contradicts, caused_by, triggers, relates_to. Provenance for inferred notes lives in derived_from: on this same frontmatter, not as an edge — see _provenance.md."
+    },
+    "created": { "type": "string", "format": "date" },
+    "expires": {
+      "oneOf": [
+        { "type": "string", "format": "date" },
+        { "const": "never" }
+      ],
+      "description": "Default created + 30 days. Set to a later date or 'never' to keep longer."
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["high", "medium", "low"]
+    },
+    "source": {
+      "type": "string",
+      "enum": ["self-reported", "inferred", "imported"],
+      "description": "Optional. Default self-reported. When source: inferred, derived_from MUST be non-empty (see _provenance.md)."
+    },
+    "derived_from": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Provenance chain — entity ids the agent derived this note from (cited story-notes, source events, source metrics, etc.). Required and non-empty when source: inferred; omitted otherwise. Flat list of ids, not single-key maps. See _provenance.md."
+    },
+    "last_surfaced": {
+      "type": "string",
+      "format": "date",
+      "description": "Optional. Date the agent last cited this entity in conversation. Bumped automatically by ranker skills as ambient bookkeeping (PERSONAOS.md §5 #9)."
+    },
+    "surfaced_in": {
+      "type": "string",
+      "description": "Optional. Skill id that last surfaced this entity (e.g. insight, bridge, chat). Companion to last_surfaced."
+    }
+  },
+  "additionalProperties": true
+}
